@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Cucumber e2e tests now run headless by default so a local run no longer steals window focus. Set `HEADED=true` to watch the browser while debugging.
 - Aligned job entries with the CV: Hogarth Worldwide role is now "QA Tester, Junior Developer" from November 2012, and Aesop Agency starts October 2015.
 - Set Python experience to start in 2023.
 - Added AI engineering skills (prompt engineering, multi-agent orchestration, token and cost optimisation, Graphify, Paperclip) to the Procedure category.
@@ -75,6 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Fixed Global Client Highlights logos looking low resolution on hover. Most logos are bitmaps wrapped in SVG, so `transform: scale()` stretched already-drawn pixels. The card surface (background, border, shadow) now scales via a pseudo-element, while the logo grows through `width`/`height` so the browser redraws it sharply. The border, colour and shadow changes now transition smoothly instead of snapping. The card box itself stays still on hover (only its surface and logo lift), so hovering its bottom edge no longer lifts it out from under the pointer and makes it flicker.
 - Corrected duplicate `mask-*` declarations in `JobHeader.astro` matching Stylelint rules.
 - Fixed clipping of "outreach strategy" and long bullet points in mobile Job Highlights.
 - Prevented **Skill duration** wrapping on mobile by adjusting grid layout.

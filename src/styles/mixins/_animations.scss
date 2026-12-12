@@ -12,9 +12,12 @@
   transition: $property $duration $ease;
 }
 
+// Easing curve behind the bouncy card and button transitions
+$ease-bounce: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
 // Bouncy transition used for cards and buttons
 @mixin transition-bounce($property: transform, $duration: 0.4s) {
-  transition: $property $duration cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: $property $duration $ease-bounce;
 }
 
 // Hover effect for premium cards (translate and shadow)

@@ -161,3 +161,121 @@ Then('the education chevron should point upwards',
     const container = this.page!.locator(sel).first()
     await expect(container).toHaveAttribute('data-expanded', 'true')
   })
+
+// CLIENT CARD HOVER
+// Scaling a bitmap-backed SVG with a CSS transform resamples it and makes the
+// logo look blurry, so the logo has to grow through layout instead.
+When('I scroll to the Clients section', async function (this: CustomWorld) {
+  await this.page!.locator('#clients').scrollIntoViewIfNeeded()
+  const firstCard = this.page!.locator('.client-card').first()
+  await expect(firstCard).toHaveClass(/is-revealed/)
+
+  // Wait for the scroll-in slide to finish, otherwise the card moves out from
+  // under the mouse pointer and the hover is lost.
+  await expect.poll(() => firstCard.evaluate(
+    (element) => new DOMMatrix(getComputedStyle(element).transform).m42
+  )).toBe(0)
+
+  // The page also smooth-scrolls to the section, so wait until the card has
+  // held the same position on screen for ten animation frames in a row.
+  await firstCard.evaluate(async (element) => {
+    let previousTop = Number.NaN
+    let stableFrames = 0
+
+    while (stableFrames < 10) {
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+
+      const currentTop = element.getBoundingClientRect().top
+
+      stableFrames = currentTop === previousTop ? stableFrames + 1 : 0
+      previousTop = currentTop
+    }
+  })
+})
+
+When('I hover over the first client card', async function (this: CustomWorld) {
+  const firstLogo = this.page!.locator('.client-card img').first()
+  this.logoWidthBeforeHover = (await firstLogo.boundingBox())!.width
+  await this.page!.locator('.client-card').first().hover()
+})
+
+Then('the client logo should grow through layout rather than a scale transform',
+  async function (this: CustomWorld) {
+    const firstLogo = this.page!.locator('.client-card img').first()
+    const widthBeforeHover = this.logoWidthBeforeHover!
+
+    await expect.poll(async () => (await firstLogo.boundingBox())!.width)
+      .toBeGreaterThan(widthBeforeHover * 1.04)
+
+    const logoTransform = await firstLogo.evaluate(
+      (element) => getComputedStyle(element).transform
+    )
+    expect(logoTransform).toBe('none')
+  })
+
+Then('the client card surface and logo should lift while the card stays put',
+  async function (this: CustomWorld) {
+    const card = this.page!.locator('.client-card').first()
+    const readLayers = () => card.evaluate((element) => {
+      const surface = new DOMMatrix(
+        getComputedStyle(element, '::before').transform
+      )
+      const logoHolder = element.querySelector('.client-logo-placeholder')!
+      const logoLift = new DOMMatrix(getComputedStyle(logoHolder).transform).m42
+      const cardMotion = new DOMMatrix(getComputedStyle(element).transform)
+
+      return {
+        surfaceLift: surface.m42,
+        surfaceScale: Number(surface.a.toFixed(2)),
+        logoLift,
+        cardLift: cardMotion.m42
+      }
+    })
+
+    // The card itself must not move, or it slides out from under the pointer
+    await expect.poll(async () => (await readLayers()).surfaceLift)
+      .toBeLessThan(-7)
+    await expect.poll(async () => (await readLayers()).logoLift)
+      .toBeLessThan(-7)
+
+    const layers = await readLayers()
+
+    expect(layers.surfaceScale).toBe(1.05)
+    expect(layers.cardLift).toBe(0)
+  })
+
+When('I hover just inside the bottom edge of the first client card',
+  async function (this: CustomWorld) {
+    const card = this.page!.locator('.client-card').first()
+
+    await card.evaluate((element) => {
+      const hoverEvents = { enter: 0, leave: 0 }
+
+      element.addEventListener('mouseenter', () => hoverEvents.enter++)
+      element.addEventListener('mouseleave', () => hoverEvents.leave++)
+      ;(window as any).clientCardHoverEvents = hoverEvents
+    })
+
+    const box = (await card.boundingBox())!
+
+    await card.hover({ position: { x: box.width / 2, y: box.height - 3 } })
+  })
+
+Then('the client card should stay hovered without repeatedly re-entering',
+  async function (this: CustomWorld) {
+    const card = this.page!.locator('.client-card').first()
+
+    // Long enough for several lift and drop cycles if the card were unstable
+    await this.page!.waitForTimeout(1500)
+
+    const result = await card.evaluate((element) => ({
+      stillHovered: element.matches(':hover'),
+      events: (window as any).clientCardHoverEvents as {
+        enter: number
+        leave: number
+      }
+    }))
+
+    expect(result.stillHovered).toBe(true)
+    expect(result.events).toEqual({ enter: 1, leave: 0 })
+  })
