@@ -8,18 +8,18 @@ jobs:
     description: Led the development team on a number of retail technology projects.
     highlights:
       - Initially leading a small group of designers, engineers and QAs building a back of house app that underpins a stores guest outreach strategy
-      - As the team gained traction, we also absorbed more projects including ownership over in-store monitors, ecom MFEs, source-of-truth APIs and data stores, and even Andriod touchscreen devices.
-      - As the project size grew, the team also grew. Peaking at around 15 engineers and and a host of analysts, project managers and other support staff.
+      - As the team gained traction, we also absorbed more projects including ownership over in-store monitors, ecom MFEs, source-of-truth APIs and data stores, and even Android touchscreen devices.
+      - As the project size grew, the team also grew. Peaking at around 15 engineers and a host of analysts, project managers and other support staff.
       - Mainly used AWS Serverless architecture for cost optimised environments, with a focus on processing heavier items behind the scenes with the help of SNS, SQS Step functions. In other instances EKS and EC2 based architecture was used when Serverless was no longer cost optimal.
       - Other key technologies included NodeJs, Python, NextJs, Vue, React and Kotlin.
-      - Developed one-click, gated deployment processes unsing git and github flow implemented via Terraform, AWS SAM, and Cloudformation through CIs such as Jenkins and Gitlab. 
-      - Ensured high quality and highly considered code was being added to code-base, and encouraged the team to take ownership and responsibility over their work and encouraged a test first culture with a high mature test coverage centred around BDD.
-      - Regularly held COP sessions and other more informal sessions to help keep the team abreast of changes to the team, org, and industry and ensure best-practice was always a fluidic discussion.
+      - Developed one-click, gated deployment processes using git and github flow implemented via Terraform, AWS SAM, and Cloudformation through CIs such as Jenkins and Gitlab. 
+      - Ensured high quality and highly considered code was being added to code-base, and encouraged the team to take ownership and responsibility over their work and encouraged a test first culture with a highly mature test coverage centred around BDD.
+      - Regularly held COP sessions and other more informal sessions to help keep the team abreast of changes to the team, org, and industry and ensure best-practice was always a fluid discussion.
       - Worked with Architects and product owners to realise product visions and create high quality solutions along with implementation plans that could then be handed down to various development teams to be completed. This also included tech-debt, EOL, and enhancement roadmaps.
-      - Lead RCA when needed and instilled a scientific and mature analysis culture within the team. 
-      - Lead a rollout of AI integrated practices to the team.
+      - Led RCA when needed and instilled a scientific and mature analysis culture within the team. 
+      - Led a rollout of AI integrated practices to the team.
       - Regularly liaised with product and analysis stakeholders to prioritise work and establish or reestablish project priorities when needed both during sprint ceremonies and outside of them.
-      - Ensured that each team member felt like they belonged on the team, and worked with each member to ensure they were getting the most out of their time a lululemon.
+      - Ensured that each team member felt like they belonged on the team, and worked with each member to ensure they were getting the most out of their time at lululemon.
       - Built a series of AI tools to help stores manage and curate comms using the brand's voice and tone.
     skills:
       - TypeScript
@@ -41,7 +41,7 @@ jobs:
     logoAdaptive: true
     role: Full Stack Developer
     location: London, UK
-    startDate: "2015-11"
+    startDate: "2015-10"
     endDate: "2019-03"
     description: London based integrated advertising / design agency that focused on a storytelling model to deliver compelling visual communications working with clients such as HBO, Idahoan, Roche and Ferrero.
     highlights:
@@ -63,13 +63,13 @@ jobs:
   - company: Hogarth Worldwide
     logoUrl: /logos/hogarth.svg
     logoAdaptive: true
-    role: Developer
+    role: QA Tester, Junior Developer
     location: London, UK
-    startDate: "2012-10"
+    startDate: "2012-11"
     endDate: "2015-03"
     description: A London based implementation agency under the WPP umbrella, with a global presence and record breaking growth.
     highlights:
-      - Maintained web presences for Dior, Heineken, Santander and Nike using Laravel, Codeignitor, TWIG as backend tools and and a front end of Grunt, LESS and JS.
+      - Maintained web presences for Dior, Heineken, Santander and Nike using Laravel, CodeIgniter, TWIG as backend tools and a front end of Grunt, LESS and JS.
       - Initial work as a QC tester ensuring web and mobile applications were built to high standards.
       - Trained a team of testers and rolled a series of standardised processes to hubs across the world.
       - Later moved into the role of Junior Developer.
@@ -79,6 +79,6 @@ jobs:
       - LESS
       - Grunt
       - TWIG
-      - Codeignitor
+      - CodeIgniter
       - Laravel
       

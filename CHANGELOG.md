@@ -47,10 +47,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Self-hosted Open Sans via `@fontsource-variable/open-sans`, removing the render-blocking Google Fonts external stylesheet.
 - Added `loading="lazy"` to below-the-fold logo images in Clients and Education sections.
 - Optimised SVG logo assets with SVGO.
+- Added an Email link (`mailto:`) to the footer, driven by the `email` field in the personal content data.
 
 
 ### Changed
 
+- Aligned job entries with the CV: Hogarth Worldwide role is now "QA Tester, Junior Developer" from November 2012, and Aesop Agency starts October 2015.
+- Set Python experience to start in 2023.
+- Added AI engineering skills (prompt engineering, multi-agent orchestration, token and cost optimisation, Graphify, Paperclip) to the Procedure category.
+- Fixed typos across experience, career highlights and skills content (including CodeIgniter and Azure AI Foundry).
 - Refactored `JobHeader` and `ExperienceItem` typography to use standardized `main-title` and `sub-title` mixins.
 - Standardized title line heights to `var(--line-height-normal)` (approx 1.0).
 - Optimized Experience section layout for 320px minimum width (maintaining single-line date/meta info).

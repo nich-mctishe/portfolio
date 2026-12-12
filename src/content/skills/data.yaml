@@ -46,7 +46,7 @@ categories:
       - name: Node.js
         since: 2016
       - name: Python
-        since: 2024
+        since: 2023
       - name: SQL
         since: 2012
         children:
@@ -136,7 +136,7 @@ categories:
         since: 2019
       - name: Azure SSO
         since: 2023
-      - name: Azure AI Foundary
+      - name: Azure AI Foundry
         since: 2025
       - name: Azure OpenAI
         since: 2025
@@ -172,6 +172,16 @@ categories:
       - name: Claude
         since: 2025
       - name: Gemini
+        since: 2025
+      - name: Prompt Engineering
+        since: 2025
+      - name: Multi-Agent Orchestration
+        since: 2025
+      - name: Token and Cost Optimisation
+        since: 2025
+      - name: Graphify
+        since: 2025
+      - name: Paperclip
         since: 2025
       - name: PagerDuty
         since: 2024
