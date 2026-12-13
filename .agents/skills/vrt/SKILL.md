@@ -78,7 +78,7 @@ test.describe('<Area under test>', () => {
 ### Rules
 
 1. **Always `waitForLoadState('networkidle')`** before screenshotting.
-2. **Always `waitForTimeout(1000)`** to let Astro scroll-reveal animations complete.
+2. **Never rely on a fixed `waitForTimeout` for section screenshots.** Use the `expectSectionScreenshot` helper in `homepage.vrt.ts`: it hides the sticky header, disables smooth scrolling, reveals every `.reveal` element, waits for the transitions to finish and captures a clip of the full page. Full-page tests may still use a short wait.
 3. **Snapshot names must be descriptive**: `homepage-light.png`, `homepage-dark.png`, `skills-mobile.png`.
 4. **`maxDiffPixels: 100`** is the default tolerance. Raise only for components with unavoidable animated noise.
 5. **After `pnpm test:vrt:update`**, always visually inspect the new `.png` files before committing them.

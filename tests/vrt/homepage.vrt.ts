@@ -1,4 +1,81 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+
+/**
+ * Screenshots one section of the homepage in a state that does not depend on
+ * scroll timing. Sections used to be captured after a fixed wait, which made
+ * them flaky in three ways:
+ *  1. The sticky header was captured at whatever height the page had scrolled
+ *     to, overlapping the section.
+ *  2. Elements with the reveal class only fade in once the intersection
+ *     observer sees them, so lower items were captured half faded or not at
+ *     all. Each section also sits inside its own reveal wrapper in
+ *     index.astro, which slides up 2rem while fading in, so Playwright could
+ *     not see the section as stable under load.
+ *  3. The page scrolls smoothly, so the section kept moving after the scroll
+ *     was requested.
+ * Hide the header, scroll instantly and reveal everything up front so the
+ * capture is the same wherever the page happens to be scrolled.
+ */
+const expectSectionScreenshot = async (
+  page: Page,
+  selector: string,
+  snapshotName: string,
+  maxDiffPixels: number,
+) => {
+  await page.goto('')
+  await page.waitForLoadState('networkidle')
+  const section = page.locator(selector)
+
+  await page.addStyleTag({
+    content: `
+      .site-header { visibility: hidden !important; }
+      html { scroll-behavior: auto !important; }
+    `,
+  })
+  await page.evaluate(() => {
+    document
+      .querySelectorAll('.reveal')
+      .forEach((item) => item.classList.add('is-revealed'))
+  })
+  await section.evaluate((element) => {
+    window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top)
+  })
+
+  // Wait for the longest reveal transition (0.8s plus the stagger delay of up
+  // to 1s) to finish instead of guessing with a fixed timeout. Opacity is not
+  // checked because client cards rest at a deliberate 0.8, and the opacity
+  // and transform transitions share the same duration.
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('.reveal')).every((item) => {
+      const { transform } = getComputedStyle(item)
+
+      return transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)'
+    }),
+  )
+  await page.evaluate(() => document.fonts.ready)
+
+  // Capture a clip of the full page instead of the element. An element
+  // screenshot makes Playwright scroll a section taller than the viewport
+  // into view and wait for it to be stable, and it can time out waiting for
+  // that under load even though the page is perfectly still.
+  const box = await section.evaluate((element) => {
+    const rect = element.getBoundingClientRect()
+
+    return {
+      x: rect.left + window.scrollX,
+      y: rect.top + window.scrollY,
+      width: rect.width,
+      height: rect.height,
+    }
+  })
+
+  await expect(page).toHaveScreenshot(snapshotName, {
+    fullPage: true,
+    clip: box,
+    maxDiffPixels,
+    animations: 'disabled',
+  })
+}
 
 test.describe('Visual Regression', () => {
   test.beforeEach(async ({ page }) => {
@@ -51,107 +128,29 @@ test.describe('Visual Regression', () => {
   })
 
   test('Skills section maintains design', async ({ page }) => {
-    await page.goto('')
-    await page.waitForLoadState('networkidle')
-    const section = page.locator('#skills')
-    await section.scrollIntoViewIfNeeded()
-    await page.waitForTimeout(2000)
-    await expect(section).toHaveScreenshot('section-skills.png', {
-      maxDiffPixels: 500,
-      animations: 'disabled',
-    })
+    await expectSectionScreenshot(page, '#skills', 'section-skills.png', 500)
   })
 
   test('Experience section maintains design', async ({ page }) => {
-    await page.goto('')
-    await page.waitForLoadState('networkidle')
-    const section = page.locator('#experience')
-
-    // The section is taller than the viewport, so the screenshot used to
-    // depend on scroll timing in three ways:
-    //  1. The sticky header was captured at whatever height the page had
-    //     scrolled to, overlapping the middle of the section.
-    //  2. Elements with the reveal class only fade in once the intersection
-    //     observer sees them, so lower timeline items were captured half
-    //     faded or not at all. The section also sits inside its own reveal
-    //     wrapper in index.astro, which slides up 2rem while fading in, so
-    //     Playwright could not see the section as stable under load.
-    //  3. The page scrolls smoothly, so the section kept moving after the
-    //     scroll was requested.
-    // Hide the header, scroll instantly and reveal everything up front so
-    // the capture is the same wherever the page happens to be scrolled.
-    await page.addStyleTag({
-      content: `
-        .site-header { visibility: hidden !important; }
-        html { scroll-behavior: auto !important; }
-      `,
-    })
-    await page.evaluate(() => {
-      document
-        .querySelectorAll('.reveal')
-        .forEach((item) => item.classList.add('is-revealed'))
-    })
-    await section.evaluate((element) => {
-      window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top)
-    })
-
-    // Wait for the longest reveal transition (0.8s plus the stagger delay of
-    // up to 1s) to finish instead of guessing with a fixed timeout. Opacity
-    // is not checked because client cards rest at a deliberate 0.8, and the
-    // opacity and transform transitions share the same duration.
-    await page.waitForFunction(() =>
-      Array.from(document.querySelectorAll('.reveal')).every((item) => {
-        const { transform } = getComputedStyle(item)
-
-        return transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)'
-      }),
+    await expectSectionScreenshot(
+      page,
+      '#experience',
+      'section-experience.png',
+      500,
     )
-    await page.evaluate(() => document.fonts.ready)
-
-    // Capture a clip of the full page instead of the element. An element
-    // screenshot makes Playwright scroll a section taller than the viewport
-    // into view and wait for it to be stable, and it can time out waiting
-    // for that under load even though the page is perfectly still.
-    const box = await section.evaluate((element) => {
-      const rect = element.getBoundingClientRect()
-
-      return {
-        x: rect.left + window.scrollX,
-        y: rect.top + window.scrollY,
-        width: rect.width,
-        height: rect.height,
-      }
-    })
-    await expect(page).toHaveScreenshot('section-experience.png', {
-      fullPage: true,
-      clip: box,
-      maxDiffPixels: 500,
-      animations: 'disabled',
-    })
   })
 
   test('Education section maintains design', async ({ page }) => {
-    await page.goto('')
-    await page.waitForLoadState('networkidle')
-    const section = page.locator('#education')
-    await section.scrollIntoViewIfNeeded()
-    await page.waitForTimeout(2000)
-    await expect(section).toHaveScreenshot('section-education.png', {
-      maxDiffPixels: 500,
-      animations: 'disabled',
-    })
+    await expectSectionScreenshot(
+      page,
+      '#education',
+      'section-education.png',
+      500,
+    )
   })
 
   test('Clients section maintains design', async ({ page }) => {
-    await page.goto('')
-    await page.waitForLoadState('networkidle')
-    const section = page.locator('#clients')
-    await section.scrollIntoViewIfNeeded()
-    await page.waitForTimeout(2000)
-    await expect(section).toHaveScreenshot('section-clients.png', {
-      maxDiffPixels: 700,
-      animations: 'disabled',
-    })
+    await expectSectionScreenshot(page, '#clients', 'section-clients.png', 700)
   })
 
   test('Footer maintains design', async ({ page }) => {
