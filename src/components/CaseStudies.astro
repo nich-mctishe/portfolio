@@ -1,0 +1,148 @@
+---
+import { getEntry } from 'astro:content'
+import Section from './Section.astro'
+import {
+  getCaseStudiesPageHref,
+  getCaseStudyHref,
+  getFeaturedCaseStudies,
+  shouldShowViewAll
+} from '../helpers/case-studies'
+
+const caseStudiesEntry = await getEntry('case-studies', 'data')
+const caseStudies = caseStudiesEntry?.data?.caseStudies ?? []
+const featuredCaseStudies = getFeaturedCaseStudies(caseStudies)
+const isViewAllVisible = shouldShowViewAll(caseStudies)
+---
+
+{
+  featuredCaseStudies.length > 0 && (
+    <Section id="case-studies" class="case-studies-section">
+      <div class="section-header">
+        <h2 class="section-title">Case Studies</h2>
+        <div class="title-underline"></div>
+      </div>
+
+      <div class="case-studies-container">
+        {featuredCaseStudies.map(study => (
+          <a
+            class="case-study-card reveal reveal-stagger"
+            href={getCaseStudyHref(study.slug)}
+          >
+            <h3 class="case-study-title">{study.title}</h3>
+            <p class="case-study-summary">{study.summary}</p>
+            {study.technologies.length > 0 && (
+              <div class="case-study-tags">
+                {study.technologies.map(technology => (
+                  <span class="case-study-tag">{technology}</span>
+                ))}
+              </div>
+            )}
+          </a>
+        ))}
+      </div>
+
+      {isViewAllVisible && (
+        <div class="case-studies-footer">
+          <a class="case-studies-view-all" href={getCaseStudiesPageHref()}>
+            View all case studies
+          </a>
+        </div>
+      )}
+    </Section>
+  )
+}
+
+<style lang="scss">
+  @use "../styles/mixins" as *;
+
+  .case-studies-section {
+    background-color: var(--color-bg);
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: var(--spacing-4xl);
+  }
+
+  .section-title {
+    @include main-title;
+
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .title-underline {
+    width: 4rem;
+    height: 0.25rem;
+    background-color: var(--color-primary);
+    margin: 0 auto;
+    border-radius: 0.125rem;
+  }
+
+  .case-studies-container {
+    max-width: 50rem;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xl);
+  }
+
+  .case-study-card {
+    @include card-base(var(--spacing-xl));
+    @include hover-lift(-0.25rem);
+
+    display: block;
+    color: inherit;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--color-primary);
+    }
+
+    &:focus-visible {
+      transform: translateY(-0.25rem);
+    }
+  }
+
+  .case-study-title {
+    @include sub-title-h3;
+
+    line-height: var(--line-height-normal);
+    margin-bottom: 0.25rem;
+  }
+
+  .case-study-summary {
+    @include body-text(var(--font-size-sm), var(--color-text-muted));
+
+    line-height: var(--line-height-semi-loose);
+  }
+
+  .case-study-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+    margin-top: var(--spacing-md);
+  }
+
+  .case-study-tag {
+    @include pill-text;
+
+    color: var(--color-primary);
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    border: 0.0625rem solid var(--color-border);
+  }
+
+  .case-studies-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--spacing-3xl);
+  }
+
+  .case-studies-view-all {
+    @include body-text(var(--font-size-sm), var(--color-primary));
+
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+  }
+</style>

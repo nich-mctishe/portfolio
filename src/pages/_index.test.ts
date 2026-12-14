@@ -52,4 +52,46 @@ describe('Testing <IndexPage /> — The primary landing page', () => {
       })
     })
   })
+
+  describe('Given an active featured case study', () => {
+    it('Then the section sits between Experience and Education', async () => {
+      vi.mocked(getEntry).mockImplementation((async (collection: string) => {
+        if (collection === 'case-studies') {
+          return {
+            data: {
+              caseStudies: [{
+                slug: 'fixture-one',
+                title: 'Fixture study one',
+                summary: 'Fixture summary.',
+                context: 'Fixture context.',
+                approach: ['Fixture approach.'],
+                decisions: [],
+                technologies: [],
+                featured: true,
+                active: true,
+              }],
+            },
+          }
+        }
+
+        return {
+          data: {
+            name: 'Nicholas Headlong',
+            title: 'Solution Architect',
+            description: 'First line.',
+            socials: [],
+          },
+        }
+      }) as any)
+
+      const html = (await render(Component)).html
+      const experience = html.indexOf('id="experience"')
+      const caseStudies = html.indexOf('id="case-studies"')
+      const education = html.indexOf('id="education"')
+
+      expect(experience).toBeGreaterThan(-1)
+      expect(caseStudies).toBeGreaterThan(experience)
+      expect(education).toBeGreaterThan(caseStudies)
+    })
+  })
 })
