@@ -1,22 +1,33 @@
 ---
 import { getEntry } from 'astro:content'
 import ThemeToggle from './ThemeToggle.astro'
+import { getActiveCaseStudies } from '../helpers/case-studies.ts'
 
 const personalEntry = await getEntry('personal', 'data')
-const personal = personalEntry?.data || { 
-  name: 'Name', 
-  title: 'Title', 
-  showThemeToggle: false 
+const personal = personalEntry?.data || {
+  name: 'Name',
+  title: 'Title',
+  showThemeToggle: false
 }
+
+const caseStudiesEntry = await getEntry('case-studies', 'data')
+const activeCaseStudies = getActiveCaseStudies(
+  caseStudiesEntry?.data?.caseStudies ?? []
+)
 
 const nameParts = personal.name.split(' ')
 const titleParts = personal.title.split(' & ')
 
+const baseUrl = import.meta.env.BASE_URL
+
 const navItems = [
-  { label: 'Skills', href: '#skills' },
-  { label: 'Work', href: '#experience' },
-  { label: 'Edu', href: '#education' },
-  { label: 'Clients', href: '#clients' },
+  { label: 'Skills', href: `${baseUrl}#skills` },
+  { label: 'Work', href: `${baseUrl}#experience` },
+  ...(activeCaseStudies.length > 0
+    ? [{ label: 'Cases', href: `${baseUrl}#case-studies` }]
+    : []),
+  { label: 'Edu', href: `${baseUrl}#education` },
+  { label: 'Clients', href: `${baseUrl}#clients` },
 ];
 ---
 
@@ -46,8 +57,8 @@ const navItems = [
         </button>
         <ul class="nav-list">
           {
-            navItems.map((item) => (
-              <li>
+            navItems.map((item, index) => (
+              <li style={`--nav-index: ${index + 1}`}>
                 <a href={item.href} class="nav-bubble">
                   <span class="nav-label">{item.label}</span>
                 </a>
@@ -220,7 +231,8 @@ const navItems = [
     }
 
     li {
-      &:nth-child(2) .nav-bubble {
+      // Colours cycle secondary, tertiary, quaternary for any item count.
+      &:nth-child(3n + 2) .nav-bubble {
         background-color: var(--color-tertiary);
 
         &:hover {
@@ -228,17 +240,11 @@ const navItems = [
         }
       }
 
-      &:nth-child(3) .nav-bubble {
+      &:nth-child(3n) .nav-bubble {
         background-color: var(--color-quaternary);
 
         &:hover {
           background-color: var(--color-primary);
-        }
-      }
-
-      @for $i from 1 through 5 {
-        &:nth-child(#{$i}) .nav-bubble {
-          animation-delay: #{$i * 0.1}s;
         }
       }
     }
@@ -259,6 +265,7 @@ const navItems = [
     border: 0.0625rem solid #ffffff33;
     box-shadow: 0 0.25rem 0.9375rem var(--color-shadow);
     animation: nav-float 6s ease-in-out infinite;
+    animation-delay: calc(var(--nav-index, 1) * 0.1s);
     transition:
       transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275),
       background-color 0.3s ease,
