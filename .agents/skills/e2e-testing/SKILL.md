@@ -171,6 +171,14 @@ Implementation: `tests/e2e/steps/navigation.ts` — uses `page.locator('#<id>').
 
 ---
 
+### `tests/e2e/features/case-studies.feature`
+
+Tagged `@requires-case-studies`: a `Before` hook in `support/hooks.ts` skips these scenarios while the homepage has no `#case-studies` section (no active featured study in `src/content/case-studies/data.yaml`).
+
+**Scenarios:** the homepage shows at least one case study card; clicking a card opens `/case-studies/#<slug>` with that study visible and matched by `:target`; "View all case studies" (when present) opens the page with an article for every card; the `Cases` header bubble navigates from both the homepage and the case studies page; "Back to home" returns to the homepage.
+
+---
+
 ## Adding a New Scenario
 
 1. Add a `Scenario:` block to the appropriate `.feature` file (or create a new one).

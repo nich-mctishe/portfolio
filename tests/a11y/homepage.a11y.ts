@@ -3,8 +3,17 @@ import { injectAxe, getViolations } from 'axe-playwright'
 
 const BASE_URL = 'http://localhost:4321/'
 
-const auditPage = async (page: Page, theme: 'light' | 'dark') => {
-  await page.goto(BASE_URL)
+const AUDITED_PAGES = [
+  { name: 'homepage', path: '' },
+  { name: 'case studies page', path: 'case-studies/' },
+]
+
+const auditPage = async (
+  page: Page,
+  path: string,
+  theme: 'light' | 'dark',
+) => {
+  await page.goto(`${BASE_URL}${path}`)
   await page.waitForLoadState('networkidle')
 
   if (theme === 'dark') {
@@ -26,16 +35,20 @@ const run = async () => {
   const themes: Array<'light' | 'dark'> = ['light', 'dark']
   let totalViolations = 0
 
-  for (const theme of themes) {
-    const page = await browser.newPage()
-    const violations = await auditPage(page, theme)
-    await page.close()
+  for (const auditedPage of AUDITED_PAGES) {
+    for (const theme of themes) {
+      const label = `${auditedPage.name}, ${theme} mode`
+      const page = await browser.newPage()
+      const violations = await auditPage(page, auditedPage.path, theme)
+      await page.close()
 
-    if (violations.length === 0) {
-      console.log(`✅ [${theme} mode] No accessibility violations found!`)
-    } else {
+      if (violations.length === 0) {
+        console.log(`✅ [${label}] No accessibility violations found!`)
+        continue
+      }
+
       console.log(
-        `❌ [${theme} mode] Found ${violations.length} violation(s):\n`
+        `❌ [${label}] Found ${violations.length} violation(s):\n`
       )
       violations.forEach((violation, index) => {
         console.log(

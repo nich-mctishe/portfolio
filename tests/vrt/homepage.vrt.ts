@@ -1,5 +1,28 @@
 import { test, expect, type Page } from '@playwright/test'
 
+const revealEverything = async (page: Page) => {
+  await page.evaluate(() => {
+    document
+      .querySelectorAll('.reveal')
+      .forEach((item) => item.classList.add('is-revealed'))
+  })
+}
+
+const waitForRevealTransitionsAndFonts = async (page: Page) => {
+  // Wait for the longest reveal transition (0.8s plus the stagger delay of up
+  // to 1s) to finish instead of guessing with a fixed timeout. Opacity is not
+  // checked because client cards rest at a deliberate 0.8, and the opacity
+  // and transform transitions share the same duration.
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll('.reveal')).every((item) => {
+      const { transform } = getComputedStyle(item)
+
+      return transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)'
+    }),
+  )
+  await page.evaluate(() => document.fonts.ready)
+}
+
 /**
  * Screenshots one section of the homepage in a state that does not depend on
  * scroll timing. Sections used to be captured after a fixed wait, which made
@@ -21,10 +44,19 @@ const expectSectionScreenshot = async (
   selector: string,
   snapshotName: string,
   maxDiffPixels: number,
+  path = '',
+  skipWhenMissing = false,
 ) => {
-  await page.goto('')
+  await page.goto(path)
   await page.waitForLoadState('networkidle')
   const section = page.locator(selector)
+
+  // Optional sections (case studies) only render once the content file has
+  // an active study, so there is nothing to compare until then.
+  test.skip(
+    skipWhenMissing && (await section.count()) === 0,
+    `${selector} is not rendered because no content is active yet`,
+  )
 
   await page.addStyleTag({
     content: `
@@ -32,27 +64,12 @@ const expectSectionScreenshot = async (
       html { scroll-behavior: auto !important; }
     `,
   })
-  await page.evaluate(() => {
-    document
-      .querySelectorAll('.reveal')
-      .forEach((item) => item.classList.add('is-revealed'))
-  })
+  await revealEverything(page)
   await section.evaluate((element) => {
     window.scrollTo(0, window.scrollY + element.getBoundingClientRect().top)
   })
 
-  // Wait for the longest reveal transition (0.8s plus the stagger delay of up
-  // to 1s) to finish instead of guessing with a fixed timeout. Opacity is not
-  // checked because client cards rest at a deliberate 0.8, and the opacity
-  // and transform transitions share the same duration.
-  await page.waitForFunction(() =>
-    Array.from(document.querySelectorAll('.reveal')).every((item) => {
-      const { transform } = getComputedStyle(item)
-
-      return transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)'
-    }),
-  )
-  await page.evaluate(() => document.fonts.ready)
+  await waitForRevealTransitionsAndFonts(page)
 
   // Capture a clip of the full page instead of the element. An element
   // screenshot makes Playwright scroll a section taller than the viewport
@@ -151,6 +168,34 @@ test.describe('Visual Regression', () => {
 
   test('Clients section maintains design', async ({ page }) => {
     await expectSectionScreenshot(page, '#clients', 'section-clients.png', 700)
+  })
+
+  test('Case Studies section maintains design', async ({ page }) => {
+    await expectSectionScreenshot(
+      page,
+      '#case-studies',
+      'section-case-studies.png',
+      500,
+      '',
+      true,
+    )
+  })
+
+  test('Case Studies page maintains layout integrity', async ({ page }) => {
+    await page.goto('case-studies/')
+    await page.waitForLoadState('networkidle')
+    test.skip(
+      (await page.locator('article.case-study').count()) === 0,
+      'The case studies page has no active studies yet',
+    )
+    await revealEverything(page)
+    await waitForRevealTransitionsAndFonts(page)
+
+    await expect(page).toHaveScreenshot('case-studies-page.png', {
+      fullPage: true,
+      maxDiffPixels: 500,
+      animations: 'disabled',
+    })
   })
 
   test('Footer maintains design', async ({ page }) => {

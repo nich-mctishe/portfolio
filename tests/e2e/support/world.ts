@@ -7,6 +7,8 @@ export class CustomWorld extends World {
   context: BrowserContext | null = null
   page: Page | null = null
   logoWidthBeforeHover: number | null = null
+  caseStudyCardSlugs: string[] = []
+  viewAllLinkFound = false
 
   constructor(options: IWorldOptions) {
     super(options)

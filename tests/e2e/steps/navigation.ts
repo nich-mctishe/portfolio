@@ -38,6 +38,12 @@ Then('I should see the Clients section', async function (this: CustomWorld) {
   await expect(this.page!.locator('#clients')).toBeVisible()
 })
 
+Then('I should see the Case Studies section',
+  async function (this: CustomWorld) {
+    await expect(this.page!.locator('#case-studies')).toBeVisible()
+  }
+)
+
 Then('the page title should contain {string}', 
   async function (this: CustomWorld, title: string) {
     const titleRegex = new RegExp(title, 'i')
