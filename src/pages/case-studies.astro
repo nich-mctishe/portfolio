@@ -1,0 +1,144 @@
+---
+import { getEntry } from 'astro:content'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Section from '../components/Section.astro'
+import { getActiveCaseStudies } from '../helpers/case-studies'
+
+const caseStudyEntry = await getEntry('case-studies', 'data')
+const caseStudies = getActiveCaseStudies(
+  caseStudyEntry?.data?.caseStudies ?? []
+)
+---
+
+<BaseLayout
+  title="Case Studies"
+  description="A collection of case studies."
+  noindex={caseStudies.length === 0}
+>
+  <main>
+    <Section id="case-studies-page" class="case-studies-page-section">
+      <h1 class="page-title">Case Studies</h1>
+
+      {
+        caseStudies.map((caseStudy) => (
+          <article class="case-study" id={caseStudy.slug}>
+            <h2 class="case-study-heading">{caseStudy.title}</h2>
+            <p class="case-study-context">{caseStudy.context}</p>
+
+            <ul class="case-study-approach">
+              {caseStudy.approach.map((step) => (
+                <li>{step}</li>
+              ))}
+            </ul>
+
+            {caseStudy.decisions.length > 0 && (
+              <ul class="case-study-decisions">
+                {caseStudy.decisions.map((decision) => (
+                  <li>{decision}</li>
+                ))}
+              </ul>
+            )}
+
+            {caseStudy.outcome && (
+              <p class="case-study-outcome">{caseStudy.outcome}</p>
+            )}
+
+            {caseStudy.technologies.length > 0 && (
+              <div class="case-study-tags">
+                {caseStudy.technologies.map((technology) => (
+                  <span class="case-study-tag">{technology}</span>
+                ))}
+              </div>
+            )}
+          </article>
+        ))
+      }
+
+      <a class="case-studies-back" href={import.meta.env.BASE_URL}>
+        Back to home
+      </a>
+    </Section>
+  </main>
+</BaseLayout>
+
+<style lang="scss">
+  @use "../styles/mixins" as *;
+
+  .case-studies-page-section {
+    padding-top: var(--spacing-4xl);
+  }
+
+  // The Section component renders the container, so reach it globally but
+  // only under this page's own class.
+  :global(.case-studies-page-section .container) {
+    max-width: 50rem;
+  }
+
+  .page-title {
+    @include main-title;
+
+    margin-bottom: var(--spacing-2xl);
+    text-align: center;
+  }
+
+  .case-study {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-2xl);
+    padding: var(--spacing-xl);
+    border: 0.125rem solid transparent;
+    border-radius: 1.5rem;
+    background-color: var(--color-surface);
+    scroll-margin-top: 6rem;
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  .case-study:target {
+    border-color: var(--color-primary);
+    box-shadow: 0 0.5rem 1.5rem var(--color-shadow);
+  }
+
+  .case-study-heading {
+    @include sub-title-h3;
+
+    margin: 0;
+  }
+
+  .case-study-context,
+  .case-study-outcome {
+    margin: 0;
+    color: var(--color-text);
+  }
+
+  .case-study-approach,
+  .case-study-decisions {
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+    color: var(--color-text);
+  }
+
+  .case-study-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+  }
+
+  .case-study-tag {
+    padding: 0.25rem 0.75rem;
+    border: 0.0625rem solid var(--color-primary);
+    border-radius: 62.5rem;
+    color: var(--color-primary);
+    font-size: 0.8rem;
+  }
+
+  .case-studies-back {
+    display: inline-block;
+    color: var(--color-primary);
+  }
+</style>

@@ -1,0 +1,62 @@
+## case-studies
+## PLACEHOLDER COPY: every text field below is temporary and will be
+## replaced with the author's own words. Nothing here is a factual claim.
+##
+## Rules for the final copy:
+## - Home SSO and Financial tracker: architecture only. No code, data,
+##   repository names or real-account information.
+## - lululemon AI helper: generic patterns and trade-offs only. No internal
+##   system names, volumes, costs or diagrams. Keep `active: false` until
+##   the employer has approved publication in writing.
+caseStudies:
+  - slug: in-store-ai-helper
+    title: In-store AI helper
+    summary: Placeholder summary for the in-store AI helper case study.
+    context: >-
+      Placeholder context. Describe the problem and who it was for, without
+      internal names, volumes or costs.
+    approach:
+      - Placeholder approach point one.
+      - Placeholder approach point two.
+      - Placeholder approach point three.
+    decisions:
+      - Placeholder decision and the trade-off behind it.
+    outcome: Placeholder outcome.
+    technologies:
+      - Azure AI Foundry
+    featured: true
+    active: false
+
+  - slug: home-sso
+    title: Home single sign-on
+    summary: Placeholder summary for the home single sign-on case study.
+    context: >-
+      Placeholder context. Describe the problem and the constraints, with
+      architecture only.
+    approach:
+      - Placeholder approach point one.
+      - Placeholder approach point two.
+      - Placeholder approach point three.
+    decisions:
+      - Placeholder decision and the trade-off behind it.
+    outcome: Placeholder outcome.
+    technologies: []
+    featured: false
+    active: true
+
+  - slug: financial-tracker
+    title: Financial tracker
+    summary: Placeholder summary for the financial tracker case study.
+    context: >-
+      Placeholder context. Describe the problem and the constraints, with
+      architecture only.
+    approach:
+      - Placeholder approach point one.
+      - Placeholder approach point two.
+      - Placeholder approach point three.
+    decisions:
+      - Placeholder decision and the trade-off behind it.
+    outcome: Placeholder outcome.
+    technologies: []
+    featured: true
+    active: true

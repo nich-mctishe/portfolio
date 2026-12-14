@@ -35,6 +35,16 @@ Items to be completed for v1.0.0:
 - [x] Create simple career highlights section for around a dozen highlights
 - [x] Make each highlight not appear in a card, or be ordered, but instead appear as more of a list.
 
+## Case Studies
+- [x] Add `case-studies` content collection (`src/content/case-studies/data.yaml`) with `active` and `featured` flags
+- [x] Add Case Studies homepage section with featured cards linking to each study
+- [x] Add `/case-studies` page listing every active study, with the targeted study highlighted
+- [x] Add `Cases` header nav bubble, shown once a study is active
+- [x] Make header links work from subpages
+- [ ] Replace the placeholder case study copy with real copy (supplied by user). Home SSO and Financial tracker: architecture only. The lululemon study stays `active: false` until the employer approves publication in writing
+- [ ] Regenerate the case study VRT baselines (Linux via Docker, macOS native) once the real copy lands
+- [x] Test and review case studies work (unit, e2e, VRT, a11y)
+
 ## SASS
 - [x] Create mixins to cover all uses of text. This will standardise font sizes and line heights across the site
 - [x] Create mixins to cover animations and transitions
@@ -50,6 +60,7 @@ Items to be completed for v1.0.0:
 - [x] Future: Capture projects/side-projects copy from current site and place in content folder
 - [x] Update namecheap records to point towards nich-mctishe.github.io/portfolio
 - [x] Hide dark/light mode button in production
+- [ ] Add a "Download CV" link to the hero or header (user to place the PDF in `public/`, probably `Nicholas-Headlong-CV.pdf`)
 - [ ] Complete task-breakdown phases 8 and 10
 
 

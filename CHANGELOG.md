@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-
+- Placeholder case study copy for three studies (in-store AI helper, home single sign-on, financial tracker) so the section, page and tests can be exercised. All text is temporary and will be replaced. The in-store AI helper stays `active: false` until the employer approves publication in writing.
 - Project scaffolding with Astro (v5)
 - SCSS design system (colour tokens, typography, spacing, breakpoint mixins)
 - Light & dark mode theming via CSS custom properties
@@ -48,6 +48,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added `loading="lazy"` to below-the-fold logo images in Clients and Education sections.
 - Optimised SVG logo assets with SVGO.
 - Added an Email link (`mailto:`) to the footer, driven by the `email` field in the personal content data.
+- Added a **Case Studies** section to the homepage, between Experience and Education. Featured studies appear as cards that link straight to the specific study.
+- Added a `/case-studies` page listing every active case study. The study you arrive from is highlighted on the page.
+- Added a `Cases` header nav bubble that appears once at least one case study is active.
+- Added a `case-studies` content collection with `active` and `featured` flags, so studies can be hidden or promoted to the homepage from their data file. Slugs must be lowercase and URL-safe, and unique, which is enforced when the site builds.
+- The `/case-studies` page is marked `noindex` while no study is active, so an empty page is not indexed.
+- Header navigation links now work from subpages such as `/case-studies/`, not only on the homepage.
 
 
 ### Changed
@@ -75,6 +81,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `opacity: 0.8` from `.footer-credits` to prevent the effective text colour falling below the WCAG AA contrast threshold.
 
 ### Fixed
+- The accessibility audit now waits for every CSS transition to finish before running axe. The homepage light-mode audit started while the hero text was still fading in (0.8s), measured a blended colour and reported a false contrast failure (4.41:1). Dark mode only passed because it already waited 300ms. The same audit also failed on the open MR branch for this reason.
+- The section visual regression helper also waits for running CSS transitions, not just the reveal transform, so sections with their own transitions (the case study cards) capture a settled frame.
+- Regenerated the homepage, dark mode and section visual baselines (Linux and macOS) because the fifth header bubble and the new section shift the page by fractions of a pixel.
+- Case study end-to-end scenarios and visual tests skip themselves until a case study is active, so CI stays green while the content file is empty. The e2e CI server now binds to `127.0.0.1`: inside the Playwright container `localhost` resolved to IPv6 only for the preview server, so the wait-for-server check timed out.
+- CI now runs inside the Playwright Docker image. The `ubuntu-latest` runner moved to Ubuntu 26.04, which Playwright 1.58.2 does not support. Running in the same image the visual regression baselines are made in keeps the pipeline stable.
 - Stabilised the section visual regression tests (Skills, Experience, Education and Clients). They captured the sticky header across the section, left lower items half faded in, and the Experience test timed out under load because the section's reveal wrapper was still sliding. All four now share one helper that hides the header, reveals everything up front, waits for the reveal transitions to finish and captures a clip of the full page. The section baselines were regenerated, and the Experience ones now show the whole section including the heading and all three jobs.
 
 - Fixed Global Client Highlights logos looking low resolution on hover. Most logos are bitmaps wrapped in SVG, so `transform: scale()` stretched already-drawn pixels. The card surface (background, border, shadow) now scales via a pseudo-element, while the logo grows through `width`/`height` so the browser redraws it sharply. The border, colour and shadow changes now transition smoothly instead of snapping. The card box itself stays still on hover (only its surface and logo lift), so hovering its bottom edge no longer lifts it out from under the pointer and makes it flicker.

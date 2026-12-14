@@ -74,6 +74,40 @@ const education = defineCollection({
   })
 })
 
+const caseStudies = defineCollection({
+  type: 'data',
+  schema: z.object({
+    caseStudies: z.array(z.object({
+      slug: z.string().regex(
+        /^[a-z0-9]+(-[a-z0-9]+)*$/,
+        'Use lowercase letters, numbers and single hyphens only'
+      ),
+      title: z.string(),
+      summary: z.string(),
+      context: z.string(),
+      approach: z.array(z.string()),
+      decisions: z.array(z.string()).default([]),
+      outcome: z.string().optional(),
+      technologies: z.array(z.string()).default([]),
+      featured: z.boolean().default(false),
+      active: z.boolean().default(true),
+    })).superRefine((studies, context) => {
+      const seen = new Set<string>()
+
+      studies.forEach((study, index) => {
+        if (seen.has(study.slug)) {
+          context.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: `Duplicate slug "${study.slug}"`,
+            path: [index, 'slug'],
+          })
+        }
+        seen.add(study.slug)
+      })
+    })
+  })
+})
+
 const clients = defineCollection({
   type: 'data',
   schema: z.object({
@@ -117,6 +151,7 @@ export const collections = {
   skills,
   experience,
   education,
+  'case-studies': caseStudies,
   clients,
   personal,
   'career-highlights': careerHighlights,

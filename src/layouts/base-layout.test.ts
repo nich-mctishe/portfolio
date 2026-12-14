@@ -84,3 +84,37 @@ describe('Testing <BaseLayout title:string description?:string />', () => {
     })
   })
 })
+
+describe('Testing <BaseLayout noindex?:boolean />', () => {
+  const mockPersonal = {
+    data: {
+      name: 'Nicholas Headlong',
+      title: 'Solution Architect & Engineer',
+      description: 'First line.',
+      socials: []
+    }
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getEntry).mockResolvedValue(mockPersonal as any)
+  })
+
+  describe('Given noindex is true', () => {
+    it('Then a robots noindex meta tag should be rendered', async () => {
+      const rendered = (
+        await render(Component, { title: 'Empty page', noindex: true })
+      ).html
+
+      expect(rendered).toMatch(/<meta[^>]*name="robots"[^>]*content="noindex"/)
+    })
+  })
+
+  describe('Given noindex is not set', () => {
+    it('Then no robots meta tag should be rendered', async () => {
+      const rendered = (await render(Component, { title: 'Normal page' })).html
+
+      expect(rendered).not.toContain('name="robots"')
+    })
+  })
+})
