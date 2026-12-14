@@ -20,9 +20,17 @@ const auditPage = async (
     await page.evaluate(() => {
       document.documentElement.setAttribute('data-theme', 'dark')
     })
-    // Allow CSS transitions to settle
-    await page.waitForTimeout(300)
   }
+
+  // Scroll-reveal fades run for 0.8s; auditing mid-fade measures a blended
+  // colour and reports false contrast failures, so wait for every CSS
+  // transition (theme change included) to finish first.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(animation => !(animation instanceof CSSTransition)
+        || animation.playState !== 'running'),
+  )
 
   await injectAxe(page)
   const violations = await getViolations(page)

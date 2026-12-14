@@ -20,6 +20,14 @@ const waitForRevealTransitionsAndFonts = async (page: Page) => {
       return transform === 'none' || transform === 'matrix(1, 0, 0, 1, 0, 0)'
     }),
   )
+  // Components such as the case study cards add their own transitions on top
+  // of the reveal one, so also wait until no CSS transition is still running.
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(animation => !(animation instanceof CSSTransition)
+        || animation.playState !== 'running'),
+  )
   await page.evaluate(() => document.fonts.ready)
 }
 
