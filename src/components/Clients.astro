@@ -78,25 +78,72 @@ const clients = (clientsEntry?.data?.clients || [])
     }
   }
 
+  // Why the card is built this way: most logos are bitmaps wrapped in SVG,
+  // and `transform: scale()` stretches the pixels that were already drawn, so
+  // the logo looks low resolution. Instead, the card surface (background,
+  // border and shadow) is drawn by ::before, which has no bitmaps and can be
+  // scaled safely, while the logo grows through layout (width and height) so
+  // the browser redraws it at the larger size.
+
+  // The card itself never moves on hover. Only its inner layers lift, so the
+  // area the pointer is over stays put. If the card moved, hovering near its
+  // bottom edge would lift it out from under the pointer, ending the hover and
+  // dropping it again in a rapid loop that looks like jerking.
   .client-card {
     @include card-base(var(--spacing-md), 1rem);
 
+    position: relative;
+    isolation: isolate;
     aspect-ratio: 3 / 2;
     display: flex;
     justify-content: center;
     align-items: center;
-
-    @include hover-lift(-0.5rem, var(--color-shadow));
-
+    background-color: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
     filter: grayscale(1);
     opacity: 0.8;
+    transition:
+      transform 0.4s $ease-bounce,
+      filter 0.4s ease,
+      opacity 0.4s ease;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: -0.0625rem; // Cover the transparent border of the card itself
+      z-index: -1;
+      border: 0.0625rem solid var(--color-border);
+      border-radius: 1rem;
+      background-color: var(--color-surface);
+      box-shadow: 0 0.25rem 1.25rem var(--color-shadow);
+      transition:
+        transform 0.4s $ease-bounce,
+        box-shadow 0.4s $ease-bounce,
+        border-color 0.4s ease,
+        background-color 0.4s ease;
+    }
 
     &:hover {
       filter: grayscale(0);
       opacity: 1;
-      transform: translateY(-0.5rem) scale(1.05); // user had scale here too. 
-      border-color: var(--color-primary);
-      background-color: var(--color-bg);
+
+      &::before {
+        transform: translateY(-0.5rem) scale(1.05);
+        border-color: var(--color-primary);
+        background-color: var(--color-bg);
+        box-shadow: 0 0.75rem 2rem var(--color-shadow);
+      }
+
+      .client-logo-placeholder {
+        transform: translateY(-0.5rem);
+
+        img {
+          width: 105%;
+          height: 105%;
+        }
+      }
     }
 
     .client-logo-placeholder {
@@ -105,12 +152,18 @@ const clients = (clientsEntry?.data?.clients || [])
       display: flex;
       justify-content: center;
       align-items: center;
+      transition: transform 0.4s $ease-bounce;
 
       img {
         width: 100%;
         height: 100%;
+        max-width: none; // The global img reset would otherwise stop it growing
+        flex-shrink: 0;
         object-fit: contain;
-        transition: all 0.3s ease;
+        transition:
+          width 0.4s $ease-bounce,
+          height 0.4s $ease-bounce,
+          opacity 0.3s ease;
 
         &.logo-adjust {
           opacity: 0.7; // Soften to off-black

@@ -47,10 +47,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Self-hosted Open Sans via `@fontsource-variable/open-sans`, removing the render-blocking Google Fonts external stylesheet.
 - Added `loading="lazy"` to below-the-fold logo images in Clients and Education sections.
 - Optimised SVG logo assets with SVGO.
+- Added an Email link (`mailto:`) to the footer, driven by the `email` field in the personal content data.
 
 
 ### Changed
 
+- The Cucumber e2e tests now run headless by default so a local run no longer steals window focus. Set `HEADED=true` to watch the browser while debugging.
+- Aligned job entries with the CV: Hogarth Worldwide role is now "QA Tester, Junior Developer" from November 2012, and Aesop Agency starts October 2015.
+- Set Python experience to start in 2023.
+- Added AI engineering skills (prompt engineering, multi-agent orchestration, token and cost optimisation, Graphify, Paperclip) to the Procedure category.
+- Fixed typos across experience, career highlights and skills content (including CodeIgniter and Azure AI Foundry).
 - Refactored `JobHeader` and `ExperienceItem` typography to use standardized `main-title` and `sub-title` mixins.
 - Standardized title line heights to `var(--line-height-normal)` (approx 1.0).
 - Optimized Experience section layout for 320px minimum width (maintaining single-line date/meta info).
@@ -69,7 +75,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed `opacity: 0.8` from `.footer-credits` to prevent the effective text colour falling below the WCAG AA contrast threshold.
 
 ### Fixed
+- Stabilised the section visual regression tests (Skills, Experience, Education and Clients). They captured the sticky header across the section, left lower items half faded in, and the Experience test timed out under load because the section's reveal wrapper was still sliding. All four now share one helper that hides the header, reveals everything up front, waits for the reveal transitions to finish and captures a clip of the full page. The section baselines were regenerated, and the Experience ones now show the whole section including the heading and all three jobs.
 
+- Fixed Global Client Highlights logos looking low resolution on hover. Most logos are bitmaps wrapped in SVG, so `transform: scale()` stretched already-drawn pixels. The card surface (background, border, shadow) now scales via a pseudo-element, while the logo grows through `width`/`height` so the browser redraws it sharply. The border, colour and shadow changes now transition smoothly instead of snapping. The card box itself stays still on hover (only its surface and logo lift), so hovering its bottom edge no longer lifts it out from under the pointer and makes it flicker.
 - Corrected duplicate `mask-*` declarations in `JobHeader.astro` matching Stylelint rules.
 - Fixed clipping of "outreach strategy" and long bullet points in mobile Job Highlights.
 - Prevented **Skill duration** wrapping on mobile by adjusting grid layout.

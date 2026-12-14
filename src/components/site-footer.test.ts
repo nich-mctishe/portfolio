@@ -55,6 +55,57 @@ describe('Testing <SiteFooter /> — uses personal entry', () => {
     })
   })
 
+  describe('Given personal data with an email address', () => {
+    let rendered: string | null = null
+
+    beforeEach(async () => {
+      vi.mocked(getEntry).mockResolvedValue({
+        data: {
+          name: 'Nicholas Headlong',
+          email: 'nichheadlong@gmail.com',
+          socials: []
+        }
+      } as any)
+      rendered = (await render(Component)).html
+    })
+
+    afterEach(() => {
+      rendered = null
+    })
+
+    describe('When the component is rendered', () => {
+      it('Then it should contain a mailto link to the address', () => {
+        expect(rendered).toContain('href="mailto:nichheadlong@gmail.com"')
+      })
+
+      it('Then the email link should not open a new tab', () => {
+        const emailLink = rendered?.match(/<a[^>]*mailto:[^>]*>/)?.[0] ?? ''
+        expect(emailLink).not.toContain('target="_blank"')
+      })
+    })
+  })
+
+  describe('Given personal data without an email address', () => {
+    let rendered: string | null = null
+
+    beforeEach(async () => {
+      vi.mocked(getEntry).mockResolvedValue({
+        data: { name: 'Nicholas Headlong', socials: [] }
+      } as any)
+      rendered = (await render(Component)).html
+    })
+
+    afterEach(() => {
+      rendered = null
+    })
+
+    describe('When the component is rendered', () => {
+      it('Then it should not contain a mailto link', () => {
+        expect(rendered).not.toContain('mailto:')
+      })
+    })
+  })
+
   describe('Given getEntry returns null', () => {
     let rendered: string | null = null
 

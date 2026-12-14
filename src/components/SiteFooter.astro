@@ -2,7 +2,8 @@
 import { getEntry } from 'astro:content'
 
 const personalEntry = await getEntry('personal', 'data')
-const socials = personalEntry?.data?.socials || [];
+const socials = personalEntry?.data?.socials || []
+const email = personalEntry?.data?.email
 ---
 
 <footer class="site-footer">
@@ -20,6 +21,18 @@ const socials = personalEntry?.data?.socials || [];
             <span class="platform-name">{social.platform}</span>
           </a>
         ))
+      }
+      {
+        email && (
+          <a href={`mailto:${email}`} class="social-bubble">
+            <img
+              src="https://cdn.jsdelivr.net/npm/simple-icons@v11/icons/gmail.svg"
+              alt=""
+              class="social-icon"
+            />
+            <span class="platform-name">Email</span>
+          </a>
+        )
       }
     </div>
     <div class="footer-credits">

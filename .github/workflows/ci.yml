@@ -13,6 +13,12 @@ jobs:
   test:
     name: Run E2E & VRT
     runs-on: ubuntu-latest
+    # Run in the same image the visual baselines are generated in
+    # (`pnpm docker:vrt:*`), so fonts and rendering match exactly and the job
+    # does not depend on which Ubuntu release `ubuntu-latest` points at. Keep
+    # the tag in step with the resolved @playwright/test version.
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-jammy
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v3
@@ -25,8 +31,6 @@ jobs:
           cache: 'pnpm'
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Install Playwright Browsers
-        run: pnpm exec playwright install --with-deps
       - name: Build Astro project
         run: PUBLIC_TEST_MODE=true pnpm run build
       - name: Run Cucumber BDD

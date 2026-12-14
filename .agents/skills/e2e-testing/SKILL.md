@@ -25,7 +25,11 @@ tests/e2e/
 Run via:
 ```bash
 # Requires dev server running: pnpm dev
+# Runs headless by default so it never steals window focus
 pnpm test:e2e
+
+# Watch the browser while debugging
+HEADED=true pnpm test:e2e
 
 # Against a local production build (e.g. pnpm preview)
 # IMPORTANT: The build must be compiled with testing mode enabled so testable elements (like theme toggles) are not stripped out!

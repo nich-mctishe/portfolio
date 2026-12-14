@@ -6,8 +6,10 @@ import { CustomWorld } from './world.js'
 let browser: Browser
 
 BeforeAll(async function () {
-  const isCI = !!process.env.CI
-  browser = await chromium.launch({ headless: isCI })
+  // Headless by default so a local run never steals window focus.
+  // Set HEADED=true to watch the browser while debugging.
+  const isHeaded = process.env.HEADED === 'true'
+  browser = await chromium.launch({ headless: !isHeaded })
 })
 
 AfterAll(async function () {

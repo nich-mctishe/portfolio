@@ -38,3 +38,16 @@ Feature: Interactive Elements
     Given I open the portfolio homepage
     Then the head should contain a JSON-LD structured data script
     And the JSON-LD should outline a Person entity mapping my name and title
+
+  Scenario: Client logos stay sharp when a client card is hovered
+    Given I open the portfolio homepage
+    When I scroll to the Clients section
+    And I hover over the first client card
+    Then the client logo should grow through layout rather than a scale transform
+    And the client card surface and logo should lift while the card stays put
+
+  Scenario: Hovering the bottom edge of a client card does not flicker
+    Given I open the portfolio homepage
+    When I scroll to the Clients section
+    And I hover just inside the bottom edge of the first client card
+    Then the client card should stay hovered without repeatedly re-entering
