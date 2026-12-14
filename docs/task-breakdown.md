@@ -58,7 +58,7 @@ Delegatable task list for building the portfolio site. Each task is self-contain
 - [x] **5.2** Build Working History section — vertical timeline with circular nodes
 - [x] **5.3** Build Education section
 - [x] **5.4** Build Highlights Reel section — client logos grid
-- [ ] **5.5** Build Side Hustle section (placeholder / future section)
+- [ ] **5.5** Build Side Hustle section (placeholder / future section). Personal projects and selected work are presented as case studies instead: a homepage section with featured cards, plus a `/case-studies` page. Stays unchecked until that work is finished and tested.
 - [x] **5.6** Build Hero section — floating bubbles, dynamic name/title, CTA button
 
 ---

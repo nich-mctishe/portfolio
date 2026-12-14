@@ -43,7 +43,11 @@ See [tech-stack.md](./tech-stack.md) for full rationale and decisions.
 3. **Working History** — timeline-style work experience
 4. **Education** — qualifications
 5. **Highlights Reel** — notable client logos (Apple, HBO, Dior, Heineken, lululemon, WPP)
-6. **Side Hustle** — personal projects (future section)
+6. **Case Studies** — personal projects and selected work, presented as case studies (replaces the Side Hustle placeholder). Featured studies sit between Working History and Education on the homepage, and every active study lives on `/case-studies`, reached from the `Cases` header bubble.
+
+## Project Updates
+
+- **2026-12-13**: Case studies chosen as the way personal projects and selected work are presented, replacing the Side Hustle placeholder. Work in progress; the homepage section, `/case-studies` page, header bubble and content collection are not yet finished or tested.
 
 ## Design
 
