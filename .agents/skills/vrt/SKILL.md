@@ -27,11 +27,11 @@ pnpm docker:vrt:run             # compare against stored baselines
 pnpm docker:vrt:update          # regenerate baselines after an intentional visual change
 ```
 
-**CI Execution (GitHub Actions Linux runner)** - Runs natively for speed, as the environment already matches the baseline:
+**CI Execution (GitHub Actions)** - The job runs inside the same Playwright Docker image the baselines are generated in (`container:` in `.github/workflows/ci.yml`), so rendering matches exactly. Keep the image tag in step with the resolved `@playwright/test` version:
 ```bash
 # Note: CI runs the production build, but testing flags are required.
 PUBLIC_TEST_MODE=true pnpm build
-pnpm test:vrt                   # native run for CI pipelines
+pnpm test:vrt                   # run for CI pipelines (inside the container)
 ```
 
 ---
