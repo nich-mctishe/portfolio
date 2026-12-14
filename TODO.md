@@ -36,13 +36,14 @@ Items to be completed for v1.0.0:
 - [x] Make each highlight not appear in a card, or be ordered, but instead appear as more of a list.
 
 ## Case Studies
-- [ ] Add `case-studies` content collection (`src/content/case-studies/data.yaml`) with `active` and `featured` flags
-- [ ] Add Case Studies homepage section with featured cards linking to each study
-- [ ] Add `/case-studies` page listing every active study, with the targeted study highlighted
-- [ ] Add `Cases` header nav bubble, shown once a study is active
-- [ ] Make header links work from subpages
-- [ ] Add real case study copy as YAML (supplied by user)
-- [ ] Test and review case studies work (unit, e2e, VRT, a11y)
+- [x] Add `case-studies` content collection (`src/content/case-studies/data.yaml`) with `active` and `featured` flags
+- [x] Add Case Studies homepage section with featured cards linking to each study
+- [x] Add `/case-studies` page listing every active study, with the targeted study highlighted
+- [x] Add `Cases` header nav bubble, shown once a study is active
+- [x] Make header links work from subpages
+- [ ] Replace the placeholder case study copy with real copy (supplied by user). Home SSO and Financial tracker: architecture only. The lululemon study stays `active: false` until the employer approves publication in writing
+- [ ] Regenerate the case study VRT baselines (Linux via Docker, macOS native) once the real copy lands
+- [x] Test and review case studies work (unit, e2e, VRT, a11y)
 
 ## SASS
 - [x] Create mixins to cover all uses of text. This will standardise font sizes and line heights across the site
